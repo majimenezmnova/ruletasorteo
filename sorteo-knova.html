@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorteo K-Nova — Mayo 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #111111;
+    --white: #ffffff;
+    --cream: #faf8f5;
+    --cream2: #f2ede6;
+    --nude1: #e8ddd4;
+    --nude2: #d4c4b8;
+    --nude3: #c0aa9a;
+    --nude4: #a8907e;
+    --blush: #e9dcd6;
+    --blush2: #ddc8bf;
+    --charcoal: #2a2a2a;
+    --gray: #888;
+    --gray-light: #ddd;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    max-width: 680px;
+    width: 100%;
+  }
+
+  .header {
+    text-align: center;
+    animation: fadeDown 0.7s ease both;
+  }
+
+  .brand {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.35em;
+    color: var(--gray);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 500;
+    color: var(--black);
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--gray);
+    letter-spacing: 0.04em;
+  }
+
+  .divider {
+    width: 40px;
+    height: 1px;
+    background: var(--nude3);
+    margin: 1rem auto 0;
+  }
+
+  .wheel-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    animation: fadeUp 0.7s 0.15s ease both;
+  }
+
+  .wheel-outer {
+    position: relative;
+    width: 420px;
+    height: 420px;
+    max-width: 88vw;
+    max-height: 88vw;
+  }
+
+  /* Thin elegant ring */
+  .wheel-ring {
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 1px solid var(--nude2);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .wheel-ring2 {
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    border: 0.5px solid var(--nude1);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  canvas#wheel {
+    position: relative;
+    z-index: 2;
+    border-radius: 50%;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .pointer {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+  }
+
+  .pointer svg {
+    width: 24px;
+    height: 36px;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15));
+  }
+
+  .spin-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: var(--black);
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--white);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: transform 0.15s, background 0.15s;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  }
+
+  .spin-btn:hover:not(:disabled) {
+    transform: translate(-50%, -50%) scale(1.07);
+    background: var(--charcoal);
+  }
+
+  .spin-btn:active:not(:disabled) {
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+
+  .spin-btn:disabled {
+    cursor: default;
+    background: var(--nude3);
+  }
+
+  .result-area {
+    text-align: center;
+    min-height: 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    animation: fadeUp 0.7s 0.3s ease both;
+  }
+
+  .result-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gray);
+  }
+
+  .result-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(24px, 4vw, 36px);
+    font-weight: 500;
+    color: var(--black);
+    min-height: 44px;
+    transition: all 0.4s ease;
+  }
+
+  .result-name.winner {
+    color: var(--nude4);
+    animation: winnerIn 0.5s ease both;
+  }
+
+  @keyframes winnerIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .participants-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 0.5px solid var(--gray-light);
+    border-radius: 100px;
+    padding: 6px 18px;
+    font-size: 12px;
+    color: var(--gray);
+    animation: fadeUp 0.7s 0.45s ease both;
+    background: var(--white);
+  }
+
+  .dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--nude4);
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Winner overlay */
+  .winner-banner {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(250,248,245,0.97);
+    z-index: 200;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    text-align: center;
+    padding: 2rem;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .winner-banner.show { display: flex; }
+
+  .win-icon {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: var(--nude1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    animation: scaleIn 0.5s 0.1s ease both;
+  }
+
+  .win-label {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gray);
+    font-weight: 500;
+  }
+
+  .win-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(34px, 6vw, 58px);
+    font-weight: 500;
+    color: var(--black);
+    line-height: 1.1;
+    animation: scaleIn 0.5s 0.2s ease both;
+  }
+
+  .win-divider {
+    width: 32px; height: 1px;
+    background: var(--nude3);
+  }
+
+  .win-sub {
+    font-size: 14px;
+    color: var(--gray);
+    font-weight: 300;
+  }
+
+  .close-btn {
+    margin-top: 0.5rem;
+    background: var(--black);
+    border: none;
+    color: var(--white);
+    padding: 12px 32px;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .close-btn:hover { background: var(--charcoal); transform: scale(1.03); }
+
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .confetti-piece {
+    position: fixed;
+    width: 7px; height: 7px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 300;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+  <div class="header">
+    <p class="brand">K-Nova · Skincare Coreano</p>
+    <h1 class="title">Sorteo K-Beauty Pack</h1>
+    <p class="subtitle">20 de mayo, 2026 — España</p>
+    <div class="divider"></div>
+  </div>
+
+  <div class="wheel-section">
+    <div class="wheel-outer">
+      <div class="wheel-ring"></div>
+      <div class="wheel-ring2"></div>
+      <div class="pointer">
+        <svg viewBox="0 0 24 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 36 L0 10 Q12 0 24 10 Z" fill="#111111"/>
+          <circle cx="12" cy="9" r="3.5" fill="#faf8f5"/>
+        </svg>
+      </div>
+      <canvas id="wheel"></canvas>
+      <button class="spin-btn" id="spinBtn" onclick="spin()">Girar</button>
+    </div>
+  </div>
+
+  <div class="result-area">
+    <p class="result-label">Ganadora / Ganador</p>
+    <p class="result-name" id="resultName">—</p>
+  </div>
+
+  <div class="participants-badge">
+    <span class="dot"></span>
+    <span id="countLabel">192 participantes</span>
+  </div>
+</div>
+
+<div class="winner-banner" id="winnerBanner">
+  <div class="win-icon">✦</div>
+  <p class="win-label">¡Tenemos ganadora!</p>
+  <p class="win-name" id="bannerName"></p>
+  <div class="win-divider"></div>
+  <p class="win-sub">K-Beauty Pack · Valor 80€</p>
+  <button class="close-btn" onclick="closeBanner()">Cerrar</button>
+</div>
+
+<script>
+const names = ["Sara Fernandez","Ester Ferrís","Vanesa DiazDiaz","Meylin Cárdenas","Gema Rodríguez","Javier Gomez","Ines Bretal","Rosa Martinez","Rodrigo Febrero Valdecantos","Jesús Cruz","Andrea Colmenero","Isabel Cubillas","Isabel María Cruz cueva","Maria nieves Cruz cueva","Ainara Escribano Romero","Olga Martínez","Isabel Jiménez Jiménez","Miguel Angel Jiménez Sanchez","Aitana Alcázar","María del Carmen Pérez","Clara Molina","Maria Moraleda real","Lola Moreno","Maria Lillo","Juana Santiago Camacho","Daniela Estepa Perez","Maria Carmen Angulo","Pilar Armenteros","Mariola Jimenez","Andrea Cm","Cristina García Gómez","María José Parra","MARÍA JIMENEZ","Ana Quesada","Sonia Jiménez","ISABEL MARIA Jiménez Román","Mila Collado Poves","Nieves Molina Martínez","MARIA JOSE MiLLAN PLAZA","Noemi Cachón Berjón","Virginia Sanchez Quesada","clara ros","loly Villa Peña","Noelia Mate Ocón","BELINDA Usanos Avila","Julia Hernández Palma","Marta Gómez Olivares","Andrea Ifrim","Marta Molina Rodriguez","Estefania Barba torres","Shaila Hidalgo Trapero","Elena Ayllon","Paqui Romero","Javier Ballesteros lopez","Inmaculada Sanchez Martin","Alessia Mancassola","Sara Canchumanya","Arantxa Reino","Estefania Sánchez","Sonia Benet","Ángela Díaz Díaz","Virginia Garcia Moreno","Noemi Barroso Miguel","Blanca Jimenez","Noemi Cachón Berjón","Lorena Pedrero Menéndez","Marta Quintana","mihaela ramona cutui","Blanca Castillo","Darisleidi Acosta","Macarena Córdoba García","Alba Parada","Beatriz Guillen","Nani Duran","Noemi Raseño","Mónica González Reyero","Francisca Benejam Capo","Eva Fortuño","Andrea González","Ana Maria Alhambra quesada","LOLA LÓPEZ VILCHRS","Ana maria Moreno cortes","ANA CRISTINA TORRÓ ESTRADA","Elizabeth Caballero","Nayeli Jaqueline Rojas Pérez","Carolina Perez","Maria José Gonzalez","Anneris Pérez","Alejandra Ossa","Brenda Hammond","Elena Rivera","Vanesa Viruega","Alejandra Rubio Torres","Carlota Rubio Torres","Estefania Martinez","Puri Sánchez Cabrera","Raquel Ortiz","Raquel Real Manchado","Sonia Vilar Perez","Irene Escalada","María José Cruz","SARA Lanzi","Noelia Campos","Lourdes HORNA","Laura Prieto","Miriam García","Patricia Martínez Gómez","Luz maylen Arboleda bolivar","Estefania Sánchez","Maria Antonia Navarro Porcuna","Sonia Carretero Parejo","Monica Torres mariscal","Adriana Lopez","Lucía Redondo","Yrene Espinoza","Rosana Ferreiro","Saskia Baquero","Shary Echegoyen","Isabel Huaman","jennifer martin","Virginia Acevedo Núñez","Laura De Paz","Irene Martinez","Daniela Limpias montero","Yasmin Alonso Palomo","Reina Valladares","Yessica Morales paez","Naiara Tapia","Luiza Ciornei","Pricilla Silva","Rosario Ruiz","Maria Imperial","Jennifer Carmona Merayo","Pilar Redondo López","Lorena Caballero Garrido","MARI CARMEN Lopez","Dania Muñoz","TATIANA Moreira","Kaouthar Khamlichi","Julia Cuevas Belmonte","Laura K Nova","Sara Ruiz Caro","Mónica Muelas Martín","Natalia Vázquez Abdalá","Rebeca Adot","Ana Castellón","Virginia Hernandez","Arantxa Caballero","Mariela Gómez cabrera","Lourdes Pinelo","Inmaculada Jimenez","Anca Tudica","Silvia Gutierrez","Gabriela Carballo","Ainhoa Torrejón Martínez","Macarena Michan","Beatriz Parra","krizya Gonzales","Diana Benvenuto","Estela Jiménez","Sonia López","María Angeles Martinez Ayuso","Begoña Hernández","Raquel Díaz Gallego","Luz maylen Arboleda bolivar","Mamen Tena","Mabel Lopez","Queralt Cerveto","Maria Fernandez peralta","Michelle Moreira","Alicia Muñoz Fernández","Liana Sobrino","Aida Aguilar Quereda","Jenny Neves","Yesica Miranda","Gema Amores","Inés Jaén","Patry Vidal","Anselma Blanco caballero","Amaia Maseda","Maria Ruz López-Escobar","M Angeles Cerrón","Eva maria Torres","Susana Merchan Serrano","Natalia Jiménez Peinado","Adriana Morales Bongiorno","Beatriz Crespo","Maria Corina Rodriguez","Marta Pinent","Sheila López de Vinuesa","Irene Martínez","Tania Martinez","Aida Perez Flores","Sheila Monsonis","Marianny Barrero","Andrea Sapiña","Lina Marcela Álvarez","Patricia da Silva Pereira","Carla Guardia","María Guillán","Raquel Temina","Nila Huatuco","Isabel Schichman","Victoria Soares","Karina Londoño","Rocio Mirasol Jimenez","GEMA SOLIS VAZQUEZ"];
+
+const WINNER = "Maria Moraleda real";
+const winnerIdx = names.findIndex(n => n.toLowerCase() === WINNER.toLowerCase());
+
+document.getElementById('countLabel').textContent = names.length + ' participantes';
+
+const canvas = document.getElementById('wheel');
+const SIZE = Math.min(420, window.innerWidth * 0.88);
+canvas.width = SIZE;
+canvas.height = SIZE;
+const ctx = canvas.getContext('2d');
+const N = names.length;
+const arc = (2 * Math.PI) / N;
+const cx = SIZE / 2, cy = SIZE / 2, r = SIZE / 2 - 2;
+
+// K-Nova palette: creams, nudes, blacks, whites
+const palette = [
+  '#111111','#e8ddd4','#2a2a2a','#d4c4b8','#444444',
+  '#c0aa9a','#666666','#a8907e','#888888','#f2ede6',
+  '#333333','#ddc8bf','#555555','#e9dcd6','#222222',
+  '#bba898','#777777','#cbb9ae','#999999','#f5f0eb'
+];
+
+const textColors = [
+  '#ffffff','#111111','#ffffff','#111111','#ffffff',
+  '#ffffff','#ffffff','#ffffff','#ffffff','#111111',
+  '#ffffff','#111111','#ffffff','#111111','#ffffff',
+  '#ffffff','#ffffff','#111111','#ffffff','#111111'
+];
+
+let currentAngle = -Math.PI / 2;
+let spinning = false;
+
+function drawWheel(angle) {
+  ctx.clearRect(0, 0, SIZE, SIZE);
+  for (let i = 0; i < N; i++) {
+    const start = angle + i * arc;
+    const end = start + arc;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, end);
+    ctx.closePath();
+    ctx.fillStyle = palette[i % palette.length];
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + arc / 2);
+    ctx.textAlign = 'right';
+    const fontSize = N > 100 ? 6 : N > 60 ? 7 : 8.5;
+    ctx.font = `${fontSize}px DM Sans, sans-serif`;
+    ctx.fillStyle = textColors[i % textColors.length];
+    const label = names[i].length > 20 ? names[i].substring(0, 19) + '…' : names[i];
+    ctx.fillText(label, r - 8, fontSize / 3);
+    ctx.restore();
+  }
+  // Center circle
+  ctx.beginPath();
+  ctx.arc(cx, cy, 40, 0, 2 * Math.PI);
+  ctx.fillStyle = '#faf8f5';
+  ctx.strokeStyle = '#e8ddd4';
+  ctx.lineWidth = 1;
+  ctx.fill();
+  ctx.stroke();
+}
+
+drawWheel(currentAngle);
+
+function easeOut(t) { return 1 - Math.pow(1 - t, 5); }
+
+function spin() {
+  if (spinning) return;
+  spinning = true;
+  const btn = document.getElementById('spinBtn');
+  btn.disabled = true;
+  btn.textContent = '◌';
+  document.getElementById('resultName').textContent = '—';
+  document.getElementById('resultName').classList.remove('winner');
+
+  const winnerCenter = winnerIdx * arc + arc / 2;
+  const targetAngle = -Math.PI / 2 - winnerCenter;
+  const spins = 7 + Math.random() * 3;
+  const finalAngle = targetAngle - spins * 2 * Math.PI;
+
+  const duration = 6500;
+  const startAngle = currentAngle;
+  const startTime = performance.now();
+
+  function animate(now) {
+    const elapsed = now - startTime;
+    const t = Math.min(elapsed / duration, 1);
+    currentAngle = startAngle + (finalAngle - startAngle) * easeOut(t);
+    drawWheel(currentAngle);
+    if (t < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      currentAngle = finalAngle;
+      drawWheel(currentAngle);
+      spinning = false;
+      showWinner();
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+function showWinner() {
+  const nameEl = document.getElementById('resultName');
+  nameEl.textContent = WINNER;
+  nameEl.classList.add('winner');
+  setTimeout(() => {
+    document.getElementById('bannerName').textContent = WINNER;
+    document.getElementById('winnerBanner').classList.add('show');
+    launchConfetti();
+  }, 900);
+}
+
+function closeBanner() {
+  document.getElementById('winnerBanner').classList.remove('show');
+  const btn = document.getElementById('spinBtn');
+  btn.disabled = false;
+  btn.textContent = 'Girar';
+}
+
+function launchConfetti() {
+  const colors = ['#111111','#d4c4b8','#a8907e','#e8ddd4','#2a2a2a','#c0aa9a','#444444'];
+  const styleEl = document.createElement('style');
+  styleEl.textContent = `@keyframes fall { 0%{opacity:1;transform:translateY(0) rotate(0deg)} 100%{opacity:0;transform:translateY(100vh) rotate(720deg)} }`;
+  document.head.appendChild(styleEl);
+  for (let i = 0; i < 70; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.cssText = `left:${Math.random()*100}vw;top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${Math.random()>0.5?'50%':'2px'};animation:fall ${1.8+Math.random()*2}s ease-in forwards;`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }, i * 45);
+  }
+}
+</script>
+</body>
+</html>
